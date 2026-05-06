@@ -12,7 +12,7 @@ spring:
     open-in-view: false
   sql:
     init:
-      mode: always
+      mode: never  # 改为 never，避免每次启动都重置数据库
   ai:
     dashscope:
       api-key: ${DASHSCOPE_API_KEY:sk-1fc562b9da4c4ddf8183ff8249bc3d9b}

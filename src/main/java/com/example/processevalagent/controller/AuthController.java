@@ -45,6 +45,19 @@ public class AuthController {
                 return response;
             }
             
+            if (realName == null || realName.trim().isEmpty() || realName.trim().length() < 2) {
+                response.put("success", false);
+                response.put("message", "请输入真实姓名（至少2个字符）");
+                return response;
+            }
+            
+            // 安全检查：真实姓名不能与密码相同
+            if (realName.equals(password)) {
+                response.put("success", false);
+                response.put("message", "真实姓名不能与密码相同");
+                return response;
+            }
+            
             // 检查用户名是否已存在
             Optional<User> existingUser = userRepository.findByUsername(username);
             if (existingUser.isPresent()) {
@@ -57,7 +70,7 @@ public class AuthController {
             User user = new User();
             user.setUsername(username);
             user.setPasswordHash(password); // 简单存储，生产环境应该加密
-            user.setRealName(realName != null ? realName : username);
+            user.setRealName(realName.trim());
             user.setRole(com.example.processevalagent.model.enums.Role.STUDENT);
             user.setCreatedAt(LocalDateTime.now());
             user.setUpdatedAt(LocalDateTime.now());

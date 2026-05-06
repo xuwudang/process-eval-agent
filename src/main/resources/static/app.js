@@ -126,6 +126,17 @@ const register = async () => {
     return;
   }
   
+  if (!realName || realName.length < 2) {
+    showMessage('请输入真实姓名（至少2个字符）', 'error');
+    return;
+  }
+  
+  // 安全检查：确保真实姓名不等于密码
+  if (realName === password) {
+    showMessage('真实姓名不能与密码相同', 'error');
+    return;
+  }
+  
   try {
     showLoading();
     
@@ -177,8 +188,11 @@ const switchToApp = () => {
   document.getElementById('authPage').classList.remove('active');
   document.getElementById('appPage').classList.add('active');
   
-  // 更新用户信息
-  document.getElementById('userName').textContent = currentUser.realName || currentUser.username;
+  // 更新用户信息 - 优先显示真实姓名，如果没有则显示用户名
+  const displayName = currentUser.realName && currentUser.realName !== currentUser.passwordHash 
+    ? currentUser.realName 
+    : currentUser.username;
+  document.getElementById('userName').textContent = displayName;
 };
 
 // ==================== 会话管理 ====================
@@ -642,7 +656,6 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('realtimeEval').addEventListener('click', realtimeEvaluation);
   document.getElementById('submitFinal').addEventListener('click', submitFinalEvaluation);
   document.getElementById('closeEval').addEventListener('click', closeEvalPanel);
-  document.getElementById('loadHistory').addEventListener('click', loadHistory);
   
   // 弹窗关闭
   document.getElementById('closeSnapshotModal').addEventListener('click', closeSnapshotModal);
