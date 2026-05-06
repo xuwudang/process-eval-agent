@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: process-eval-agent
+  datasource:
+    url: jdbc:mysql://localhost:3306/process_eval_agent?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root
+    password: 123456
+  jpa:
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+  sql:
+    init:
+      mode: always
+  ai:
+    dashscope:
+      api-key: ${DASHSCOPE_API_KEY:sk-1fc562b9da4c4ddf8183ff8249bc3d9b}
+      chat:
+        options:
+          model: qwen-plus
+          temperature: 0.1
+
+server:
+  port: 8080
+
+process-eval:
+  ai:
+    enabled: true  # 设置为 true 启用 AI 评分,需要配置 DASHSCOPE_API_KEY
+  realtime:
+    push-enabled: true
+    debounce-ms: 500

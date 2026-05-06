@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>编程过程性评价系统</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ==================== 登录/注册页面 ==================== -->
+  <div id="authPage" class="page active">
+    <div class="auth-container">
+      <div class="auth-header">
+        <h1>🎓 编程过程性评价系统</h1>
+        <p>Process Evaluation Agent</p>
+      </div>
+      
+      <!-- 登录表单 -->
+      <div id="loginForm" class="auth-form">
+        <h2>用户登录</h2>
+        <div class="form-group">
+          <label for="loginUsername">用户名</label>
+          <input type="text" id="loginUsername" placeholder="请输入用户名" required />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">密码</label>
+          <input type="password" id="loginPassword" placeholder="请输入密码" required />
+        </div>
+        <button id="loginBtn" class="btn btn-primary btn-block">登录</button>
+        <p class="auth-switch">还没有账号？<a href="#" id="showRegister">立即注册</a></p>
+        
+        <div class="quick-login">
+          <p>快速登录（测试账号）：</p>
+          <div class="quick-users" id="quickUsers">
+            <!-- 动态加载 -->
+          </div>
+        </div>
+      </div>
+      
+      <!-- 注册表单 -->
+      <div id="registerForm" class="auth-form" style="display: none;">
+        <h2>用户注册</h2>
+        <div class="form-group">
+          <label for="regUsername">用户名</label>
+          <input type="text" id="regUsername" placeholder="请输入用户名（至少3个字符）" required />
+        </div>
+        <div class="form-group">
+          <label for="regPassword">密码</label>
+          <input type="password" id="regPassword" placeholder="请输入密码（至少6位）" required />
+        </div>
+        <div class="form-group">
+          <label for="regRealName">真实姓名（可选）</label>
+          <input type="text" id="regRealName" placeholder="请输入真实姓名" />
+        </div>
+        <button id="registerBtn" class="btn btn-primary btn-block">注册</button>
+        <p class="auth-switch">已有账号？<a href="#" id="showLogin">立即登录</a></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 主应用页面 ==================== -->
+  <div id="appPage" class="page">
+    <header>
+      <div class="header-content">
+        <div class="user-info">
+          <span class="user-avatar" id="userAvatar">👤</span>
+          <div class="user-details">
+            <div class="user-name" id="userName">-</div>
+            <div class="user-role">学生</div>
+          </div>
+        </div>
+        <button id="logoutBtn" class="btn btn-sm">退出登录</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- 题目展示区 -->
+      <section class="card problem-card" id="problemCard">
+        <div class="problem-header">
+          <h2>📝 编程题目</h2>
+          <span class="difficulty-badge" id="difficultyBadge">简单</span>
+        </div>
+        <h3 id="problemTitle">加载中...</h3>
+        <div class="problem-description" id="problemDescription"></div>
+        <div class="problem-meta">
+          <span>💻 语言: <strong id="problemLanguage">JavaScript</strong></span>
+          <span>⏱️ 用时: <strong id="timer">00:00</strong></span>
+        </div>
+      </section>
+
+      <!-- 代码编辑器 -->
+      <section class="card editor-card">
+        <div class="editor-header">
+          <h2>💻 代码编辑器</h2>
+          <div class="editor-actions">
+            <button id="saveSnapshot" class="btn btn-primary">💾 保存代码</button>
+            <button id="viewSnapshots" class="btn btn-secondary">📜 查看历史</button>
+            <button id="realtimeEval" class="btn btn-info">🔍 实时评估</button>
+            <button id="submitFinal" class="btn btn-success">✅ 提交评估</button>
+          </div>
+        </div>
+        
+        <div class="file-info">
+          <label>文件:</label>
+          <input type="text" id="filePath" value="solution.js" readonly />
+        </div>
+        
+        <textarea id="codeEditor" rows="20" placeholder="// 在这里编写你的代码...">// 起始代码
+function todoList() {
+    // TODO: 实现一个待办事项列表
+    
+    // 需要实现的功能：
+    // 1. 添加任务
+    // 2. 删除任务
+    // 3. 标记完成
+    // 4. 显示所有任务
+    
+}
+
+// 测试代码
+const list = todoList();
+console.log(list);
+</textarea>
+        
+        <div class="editor-status">
+          <span id="cursorPos">行 1, 列 1</span>
+          <span id="autoSaveStatus">自动保存已关闭</span>
+        </div>
+      </section>
+
+      <!-- 评估结果面板 -->
+      <section class="card eval-panel" id="evalPanel" style="display: none;">
+        <div class="eval-header">
+          <h2>📊 评估结果</h2>
+          <button id="closeEval" class="btn btn-sm">关闭</button>
+        </div>
+        
+        <div class="score-overview">
+          <div class="total-score-circle">
+            <span id="totalScore">0</span>
+            <small>总分</small>
+          </div>
+          <div class="score-details" id="dimensionScores">
+            <!-- 维度分数会动态生成 -->
+          </div>
+        </div>
+        
+        <!-- 各维度详细意见 -->
+        <div class="dimension-feedback-section">
+          <h3>📋 各维度详细评价</h3>
+          <div id="dimensionFeedbackList">
+            <!-- 动态生成 -->
+          </div>
+        </div>
+        
+        <!-- 总体反馈 -->
+        <div class="feedback-section">
+          <h3>📝 总体评价与建议</h3>
+          <div id="feedbackContent" class="feedback-text"></div>
+        </div>
+        
+        <div class="problems-section">
+          <h3>⚠️ 发现的问题</h3>
+          <div id="problemsList"></div>
+        </div>
+      </section>
+
+      <!-- 历史记录 -->
+      <section class="card history-card">
+        <h2>📚 我的学习记录</h2>
+        <button id="loadHistory" class="btn btn-secondary">查看历史成绩</button>
+        <div id="historyContent" style="margin-top: 16px;"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== 历史快照弹窗 ==================== -->
+  <div id="snapshotModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>📜 代码快照历史</h2>
+        <button id="closeSnapshotModal" class="btn-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="snapshotList">
+          <!-- 动态生成快照列表 -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 历史成绩详情弹窗 ==================== -->
+  <div id="reportDetailModal" class="modal" style="display: none;">
+    <div class="modal-content modal-large">
+      <div class="modal-header">
+        <h2>📊 评估报告详情</h2>
+        <button id="closeReportModal" class="btn-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="reportDetailContent">
+          <!-- 动态生成报告详情 -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 加载遮罩 -->
+  <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+    <div class="loading-spinner"></div>
+    <p>处理中...</p>
+  </div>
+
+  <!-- 消息提示 -->
+  <div id="messageBox" class="message-box" style="display: none;">
+    <span id="messageText"></span>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
